@@ -1,0 +1,87 @@
+{
+  "id": "h8qyt8CBj9gJEwp4",
+  "name": "Form Trigger Official Example",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "e5427436-0460-4fb7-baa3-f8ee2a2b7d92",
+        "formTitle": "Contact Us Now Customize",
+        "formDescription": "We'll get back to you soon",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Address",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Hobby",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {"option": "basketball"},
+                  {"option": "soccer"}
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "3c19b4a9-acdd-488b-90e3-ea8b4e1534b3",
+      "name": "n8n Form Trigger",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.1,
+      "position": [340, 400],
+      "webhookId": "e5427436-0460-4fb7-baa3-f8ee2a2b7d92"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n}\n\nreturn $input.all();"
+      },
+      "id": "c1426325-fe87-4211-8a8c-92d8e3b032f4",
+      "name": "Code",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [560, 400]
+    }
+  ],
+  "connections": {
+    "n8n Form Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "versionId": "9820ce4a-6c1a-4b0a-af3a-d8c5be79f048",
+  "active": false,
+  "tags": [],
+  "pinData": {}
+}

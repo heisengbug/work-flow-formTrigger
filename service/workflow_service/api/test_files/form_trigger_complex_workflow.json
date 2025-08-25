@@ -1,0 +1,113 @@
+{
+  "name": "Form Trigger Complex Test",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Registration Form",
+        "formDescription": "Complete this registration form",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full Name",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email Address",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Age",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Birth Date",
+              "fieldType": "date",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Password",
+              "fieldType": "password",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Country",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {"option": "United States"},
+                  {"option": "Canada"},
+                  {"option": "United Kingdom"},
+                  {"option": "Germany"},
+                  {"option": "France"}
+                ]
+              },
+              "multiselect": false
+            },
+            {
+              "fieldLabel": "Interests",
+              "fieldType": "dropdown",
+              "requiredField": false,
+              "fieldOptions": {
+                "values": [
+                  {"option": "Technology"},
+                  {"option": "Sports"},
+                  {"option": "Music"},
+                  {"option": "Travel"},
+                  {"option": "Food"}
+                ]
+              },
+              "multiselect": true
+            },
+            {
+              "fieldLabel": "Comments",
+              "fieldType": "textarea",
+              "requiredField": false
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "path": "registration"
+      },
+      "id": "form-trigger-complex-id",
+      "name": "Registration Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2,
+      "position": [140, 400],
+      "webhookId": "registration-webhook-id"
+    },
+    {
+      "parameters": {
+        "jsCode": "const formData = $input.first().json.formData;\nreturn [{ json: { \n  success: true, \n  user: {\n    name: formData['Full Name'],\n    email: formData['Email Address'],\n    age: parseInt(formData.Age),\n    country: formData.Country,\n    interests: Array.isArray(formData.Interests) ? formData.Interests : [formData.Interests]\n  },\n  timestamp: new Date().toISOString()\n}}]"
+      },
+      "id": "process-registration-id",
+      "name": "Process Registration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [360, 400]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Registration Form": {
+      "main": [
+        [
+          {
+            "node": "Process Registration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [],
+  "versionId": ""
+}

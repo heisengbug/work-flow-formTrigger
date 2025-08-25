@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.FormTitle}}</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .form-container {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 28px;
+        }
+        .description {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #333;
+        }
+        .required {
+            color: #e74c3c;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e1e1;
+            border-radius: 4px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1>{{.FormTitle}}</h1>
+        {{if .FormDescription}}
+        <p class="description">{{.FormDescription}}</p>
+        {{end}}
+        
+        <div class="success-message" id="successMessage"></div>
+        
+        <form method="POST" id="dynamicForm">
+            {{range .FormFields.Values}}
+            <div class="form-group">
+                <label for="field_{{.FieldLabel}}">
+                    {{.FieldLabel}}
+                    {{if .RequiredField}}<span class="required">*</span>{{end}}
+                </label>
+                
+                {{if eq .FieldType "text"}}
+                    <input type="text" id="field_{{.FieldLabel}}" name="{{.FieldLabel}}" {{if .RequiredField}}required{{end}}>
+                {{else if eq .FieldType "email"}}
+                    <input type="email" id="field_{{.FieldLabel}}" name="{{.FieldLabel}}" {{if .RequiredField}}required{{end}}>
+                {{else if eq .FieldType "textarea"}}
+                    <textarea id="field_{{.FieldLabel}}" name="{{.FieldLabel}}" {{if .RequiredField}}required{{end}}></textarea>
+                {{else if eq .FieldType "number"}}
+                    <input type="number" id="field_{{.FieldLabel}}" name="{{.FieldLabel}}" {{if .RequiredField}}required{{end}}>
+                {{else if eq .FieldType "date"}}
+                    <input type="date" id="field_{{.FieldLabel}}" name="{{.FieldLabel}}" {{if .RequiredField}}required{{end}}>
+                {{else if eq .FieldType "password"}}
+                    <input type="password" id="field_{{.FieldLabel}}" name="{{.FieldLabel}}" {{if .RequiredField}}required{{end}}>
+                {{else if eq .FieldType "dropdown"}}
+                    <select id="field_{{.FieldLabel}}" name="{{.FieldLabel}}" {{if .Multiselect}}multiple{{end}} {{if .RequiredField}}required{{end}}>
+                        {{if not .RequiredField}}<option value="">-- Please choose --</option>{{end}}
+                        {{range .FieldOptions.Values}}
+                        <option value="{{.Option}}">{{.Option}}</option>
+                        {{end}}
+                    </select>
+                {{end}}
+            </div>
+            {{end}}
+            
+            <button type="submit">Submit</button>
+        </form>
+    </div>
+    
+    <script>
+        document.getElementById('dynamicForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            fetch(window.location.href, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.text();
+                }
+                throw new Error('Network response was not ok');
+            })
+            .then(data => {
+                const successDiv = document.getElementById('successMessage');
+                successDiv.textContent = 'Form submitted successfully!';
+                successDiv.style.display = 'block';
+                document.getElementById('dynamicForm').reset();
+                // Try to parse response for redirect or custom message
+                try {
+                    const result = JSON.parse(data);
+                    if (result.redirectURL) {
+                        setTimeout(() => {
+                            window.location.href = result.redirectURL;
+                        }, 1500);
+                    } else if (result.formSubmittedText) {
+                        successDiv.textContent = result.formSubmittedText;
+                    }
+                } catch (e) {
+                    // Response is not JSON, use default message
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while submitting the form. Please try again.');
+            });
+        });
+    </script>
+</body>
+</html>
